@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday Vishakha</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  height:100%;
+  overflow:hidden;
+  font-family:'Inter',system-ui,sans-serif;
+  color:#fff;
+}
+
+/* 🌹 MAROON BACKGROUND */
+body{
+  background:
+    radial-gradient(circle at top, #5b1a24 0%, #3a0f17 45%, #1a070a 100%);
+}
+
+/* OVERLAY */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(circle at center, rgba(255,255,255,.08), transparent 60%),
+    linear-gradient(to bottom, rgba(0,0,0,.1), rgba(0,0,0,.6));
+  z-index:-2;
+}
+
+/* PARTICLES */
+canvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:-1;
+}
+
+/* ✨ STARS (FLOWERS REPLACED) */
+.star{
+  position:fixed;
+  font-size:26px;
+  opacity:.45;
+  animation:floatStar linear forwards;
+}
+
+@keyframes floatStar{
+  from{transform:translateY(0) rotate(0deg)}
+  to{transform:translateY(-140vh) rotate(360deg)}
+}
+
+/* CONTENT */
+.container{
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:2rem;
+}
+
+h2{
+  font-family:'Playfair Display',serif;
+  letter-spacing:.25em;
+  font-size:.9rem;
+  opacity:.7;
+  margin-bottom:1rem;
+}
+
+h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.6rem,7vw,4.2rem);
+  letter-spacing:.08em;
+  margin-bottom:1rem;
+  animation:glow 4s ease-in-out infinite;
+}
+
+p{
+  max-width:600px;
+  font-size:1.05rem;
+  line-height:1.8;
+  color:#f2eaea;
+}
+
+.small{
+  margin-top:1.2rem;
+  font-size:.85rem;
+  opacity:.7;
+}
+
+/* GLOW */
+@keyframes glow{
+  0%,100%{text-shadow:0 0 12px rgba(255,200,200,.3)}
+  50%{text-shadow:0 0 26px rgba(255,200,200,.55)}
+}
+
+/* START SCREEN */
+#start{
+  position:fixed;
+  inset:0;
+  background:#1a070a;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  letter-spacing:.3em;
+  font-size:.9rem;
+  cursor:pointer;
+  z-index:10;
+  color:#c9baba;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+
+<div id="start">TAP TO BEGIN</div>
+
+<div class="container">
+  <div>
+    <h2>HAPPY BIRTHDAY</h2>
+    <h1>Vishakha</h1>
+    <p>
+      Wishing you a day wrapped in warmth,  
+      quiet happiness, and moments that stay with you.  
+      Some people bring calm wherever they go —  
+      and you are one of them.
+    </p>
+    <div class="small">✨</div>
+  </div>
+</div>
+
+<!-- 🎵 INSTRUMENTAL MUSIC -->
+<audio id="music" loop>
+  <source src="https://cdn.pixabay.com/audio/2023/04/12/audio_4fcd8f2d7a.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* PARTICLES */
+const c = document.getElementById("particles");
+const ctx = c.getContext("2d");
+c.width = innerWidth;
+c.height = innerHeight;
+
+const dots = Array.from({length:70},()=>({
+  x:Math.random()*c.width,
+  y:Math.random()*c.height,
+  r:Math.random()*1.5+0.5,
+  v:Math.random()*0.15+0.05,
+  a:Math.random()*10
+}));
+
+function animate(){
+  ctx.clearRect(0,0,c.width,c.height);
+  dots.forEach(d=>{
+    d.a+=0.02;
+    ctx.beginPath();
+    ctx.arc(d.x,d.y,d.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,230,230,${0.25+Math.sin(d.a)*0.2})`;
+    ctx.fill();
+    d.y-=d.v;
+    if(d.y<0)d.y=c.height;
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* START LOGIC */
+const start = document.getElementById("start");
+const music = document.getElementById("music");
+
+start.onclick = () => {
+  start.style.display = "none";
+
+  /* MUSIC FADE IN */
+  music.volume = 0;
+  music.play();
+  let v = 0;
+  const fade = setInterval(()=>{
+    v += 0.02;
+    music.volume = Math.min(v, 0.45);
+    if(v >= 0.45) clearInterval(fade);
+  },120);
+
+  /* ✨ STARS AFTER EXACT 2 SECONDS */
+  setTimeout(spawnStars, 2000);
+};
+
+/* STAR SPAWN */
+function spawnStars(){
+  const emojis = ["✨","⭐","🌟"];
+  for(let i=0;i<10;i++){
+    setTimeout(()=>{
+      const s = document.createElement("div");
+      s.className = "star";
+      s.textContent = emojis[i % emojis.length];
+
+      /* START INSIDE VIEW */
+      s.style.left = Math.random()*100 + "%";
+      s.style.top = (70 + Math.random()*20) + "%";
+
+      /* SMOOTH & VISIBLE */
+      s.style.animationDuration = (12 + Math.random()*6) + "s";
+
+      document.body.appendChild(s);
+      setTimeout(()=>s.remove(), 20000);
+    }, i * 150);
+  }
+}
+
+/* RESIZE */
+onresize = ()=>{
+  c.width = innerWidth;
+  c.height = innerHeight;
+};
+</script>
+
+</body>
+</html>
